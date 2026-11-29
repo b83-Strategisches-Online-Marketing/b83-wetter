@@ -4,7 +4,8 @@
  *
  * Offene Daten unter NLOD 2.0 und CC BY 4.0, weltweit, rund 9 Tage.
  * Nutzungsbedingungen: eindeutiger User-Agent mit Kontakt, Koordinaten mit
- * höchstens 4 Nachkommastellen, nicht öfter als nötig abfragen.
+ * höchstens 4 Nachkommastellen, nicht vor Ablauf von „Expires“ erneut
+ * abfragen und mit „If-Modified-Since“ arbeiten (wird hier umgesetzt).
  * Dokumentation: https://docs.api.met.no/doc/TermsOfService
  *
  * Hinweis: Die Bezeichnung „Yr“ und das Yr-Logo dürfen nicht verwendet werden.
@@ -23,6 +24,9 @@ defined( 'ABSPATH' ) || exit;
 final class MetNorwaySource implements SourceInterface {
 
 	private const ENDPOINT = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
+
+	/** Präfix der Zwischenspeicher je Abfrage-URL (Antwort, Last-Modified, Expires). */
+	private const CACHE_PREFIX = 'b83_wetter_metno_';
 
 	public function key(): string {
 		return 'metno';
@@ -66,20 +70,42 @@ final class MetNorwaySource implements SourceInterface {
 		 */
 		$url = (string) apply_filters( 'b83_wetter_metno_url', $url, $location );
 
+		// Gespeicherte Antwort verwenden, solange MET Norway sie laut „Expires“ für gültig erklärt.
+		$cache_key = self::CACHE_PREFIX . md5( $url );
+		$cached    = get_transient( $cache_key );
+		$cached    = is_array( $cached ) && isset( $cached['body'] ) && is_array( $cached['body'] ) ? $cached : null;
+		if ( null !== $cached && (int) ( $cached['expires'] ?? 0 ) > time() ) {
+			return $this->parse( $cached['body'] );
+		}
+
+		$headers = array(
+			'Accept'     => 'application/json',
+			'User-Agent' => Http::user_agent(),
+		);
+		if ( null !== $cached && ! empty( $cached['modified'] ) ) {
+			$headers['If-Modified-Since'] = (string) $cached['modified'];
+		}
+
 		$response = wp_safe_remote_get(
 			$url,
 			array(
 				'timeout' => 15,
-				'headers' => array(
-					'Accept'     => 'application/json',
-					'User-Agent' => Http::user_agent(),
-				),
+				'headers' => $headers,
 			)
 		);
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}
-		$code = (int) wp_remote_retrieve_response_code( $response );
+		$code    = (int) wp_remote_retrieve_response_code( $response );
+		$expires = $this->expires( (string) wp_remote_retrieve_header( $response, 'expires' ) );
+
+		// 304 = unverändert: gespeicherte Antwort weiterverwenden und Ablauf erneuern.
+		if ( 304 === $code && null !== $cached ) {
+			$cached['expires'] = $expires;
+			set_transient( $cache_key, $cached, DAY_IN_SECONDS );
+			return $this->parse( $cached['body'] );
+		}
+
 		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		// 203 = Produkt wird bald abgelöst, Daten sind aber gültig.
 		if ( ! in_array( $code, array( 200, 203 ), true ) || ! is_array( $body ) ) {
@@ -90,7 +116,29 @@ final class MetNorwaySource implements SourceInterface {
 			);
 		}
 
+		set_transient(
+			$cache_key,
+			array(
+				'body'     => $body,
+				'modified' => substr( (string) wp_remote_retrieve_header( $response, 'last-modified' ), 0, 64 ),
+				'expires'  => $expires,
+			),
+			DAY_IN_SECONDS
+		);
+
 		return $this->parse( $body );
+	}
+
+	/**
+	 * Zeitpunkt aus dem Header „Expires“, höchstens 6 Stunden in der Zukunft.
+	 * Fehlt der Header, gilt die Antwort als sofort abgelaufen.
+	 */
+	private function expires( string $header ): int {
+		$time = '' !== $header ? strtotime( $header ) : false;
+		if ( false === $time ) {
+			return 0;
+		}
+		return min( (int) $time, time() + 6 * HOUR_IN_SECONDS );
 	}
 
 	/**

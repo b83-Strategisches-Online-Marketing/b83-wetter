@@ -28,4 +28,14 @@ if ( is_array( $b83_wetter_settings ) && ! empty( $b83_wetter_settings['delete_o
 	foreach ( array( 'b83_wetter_pages_scan', 'b83_wetter_release', 'b83_wetter_lock', 'b83_wetter_async_planned', 'b83_wetter_geo_lock' ) as $b83_wetter_transient ) {
 		delete_transient( $b83_wetter_transient );
 	}
+
+	// Zwischengespeicherte Antworten von MET Norway (je Abfrage-URL ein Eintrag).
+	global $wpdb;
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+			$wpdb->esc_like( '_transient_b83_wetter_metno_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_b83_wetter_metno_' ) . '%'
+		)
+	);
 }

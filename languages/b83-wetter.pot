@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: b83 Wetter 1.3.0\n"
+"Project-Id-Version: b83 Wetter 1.4.1\n"
 "Report-Msgid-Bugs-To: office@b83.at\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -938,7 +938,7 @@ msgstr ""
 #. translators: 1: Quellen, 2: Lizenz
 #: src/Frontend/Renderer.php:365
 #, php-format
-msgid "Wetterdaten: %1$s (%2$s), aufbereitet"
+msgid "Datenquelle: %1$s (%2$s), aufbereitet"
 msgstr ""
 
 #. translators: %s: Uhrzeit
@@ -956,7 +956,7 @@ msgstr ""
 #. translators: %s: Quellen
 #: src/Frontend/Renderer.php:390
 #, php-format
-msgid "Wetterdaten: %s (CC BY 4.0), aufbereitet"
+msgid "Datenquelle: %s (CC BY 4.0), aufbereitet"
 msgstr ""
 
 #: src/Frontend/Renderer.php:505
@@ -1157,4 +1157,8 @@ msgstr ""
 
 #: src/Admin/AdminPage.php
 msgid "Weiterer Ort: %s"
+msgstr ""
+
+#: src/Frontend/Renderer.php
+msgid "Angaben ohne Gewähr"
 msgstr ""

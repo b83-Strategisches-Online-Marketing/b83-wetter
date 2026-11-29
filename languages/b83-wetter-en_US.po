@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: b83 Wetter 1.3.0\n"
+"Project-Id-Version: b83 Wetter 1.4.1\n"
 "Report-Msgid-Bugs-To: office@b83.at\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: b83\n"
@@ -940,8 +940,8 @@ msgstr "Snow line"
 #. translators: 1: Quellen, 2: Lizenz
 #: src/Frontend/Renderer.php:365
 #, php-format
-msgid "Wetterdaten: %1$s (%2$s), aufbereitet"
-msgstr "Weather data: %1$s (%2$s), processed"
+msgid "Datenquelle: %1$s (%2$s), aufbereitet"
+msgstr "Data source: %1$s (%2$s), processed"
 
 #. translators: %s: Uhrzeit
 #: src/Frontend/Renderer.php:371
@@ -958,8 +958,8 @@ msgstr "g:i a"
 #. translators: %s: Quellen
 #: src/Frontend/Renderer.php:390
 #, php-format
-msgid "Wetterdaten: %s (CC BY 4.0), aufbereitet"
-msgstr "Weather data: %s (CC BY 4.0), processed"
+msgid "Datenquelle: %s (CC BY 4.0), aufbereitet"
+msgstr "Data source: %s (CC BY 4.0), processed"
 
 #: src/Frontend/Renderer.php:505
 msgid "Heute"
@@ -1160,3 +1160,7 @@ msgstr "Main location"
 #: src/Admin/AdminPage.php
 msgid "Weiterer Ort: %s"
 msgstr "Additional location: %s"
+
+#: src/Frontend/Renderer.php
+msgid "Angaben ohne Gewähr"
+msgstr "No warranty for the accuracy of this information"

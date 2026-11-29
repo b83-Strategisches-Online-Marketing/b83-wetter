@@ -85,7 +85,9 @@ Variablen: `--b83w-color`, `--b83w-muted`, `--b83w-bg`, `--b83w-accent`, `--b83w
 - **GeoSphere Austria** – Dataset API, Modell `nwp-v2-1h-1km`, Lizenz CC BY 4.0 (bis 1.3.0: `nwp-v1-1h-2500m`, seit 4.11.2026 ohne neue Läufe)
 - **MET Norway** – Locationforecast 2.0, Lizenz NLOD 2.0 / CC BY 4.0; die Bezeichnung „Yr“ und das Yr-Logo werden nicht verwendet
 
-Die Quellenangabe ist Pflicht und wird automatisch ausgegeben (kompakt und ausführlich sichtbar; klein und Symbol als ©-Link oder über den Link zur Wetterseite). Die Daten werden auf dem Server abgerufen (Standard: stündlich) und gespeichert. Besucher-IP-Adressen werden an keinen Dienst übertragen, es werden keine Cookies gesetzt und keine externen Dateien geladen.
+Die Quellenangabe ist Pflicht und wird automatisch ausgegeben (kompakt und ausführlich sichtbar; klein und Symbol als ©-Link oder über den Link zur Wetterseite). Sie folgt dem von GeoSphere Austria vorgegebenen Wortlaut „Datenquelle: GeoSphere Austria - https://data.hub.geosphere.at“. Die ausführliche Darstellung zeigt zusätzlich „Angaben ohne Gewähr“, weil beide Dienste keine Gewähr für Richtigkeit und Aktualität übernehmen.
+
+Antworten von MET Norway werden bis zum Zeitpunkt im Header `Expires` wiederverwendet, danach fragt das Plugin mit `If-Modified-Since` nach, wie es die Nutzungsbedingungen verlangen. Die Daten werden auf dem Server abgerufen (Standard: stündlich) und gespeichert. Besucher-IP-Adressen werden an keinen Dienst übertragen, es werden keine Cookies gesetzt und keine externen Dateien geladen.
 
 Liegt eine Seite länger im Seiten-Cache als das Aktualisierungsintervall, holt sich das Widget aktuelle Werte über den REST-Endpunkt der eigenen Website (`/wp-json/b83-wetter/v1/widget`).
 
@@ -110,6 +112,7 @@ Die Texte im Code sind deutsch. Englisch liegt bei (`languages/`, en_US und en_G
 | `b83_wetter_days_needed` | Filter | Tage, für die Daten vorhanden sein sollen |
 | `b83_wetter_geosphere_url`, `b83_wetter_metno_url` | Filter | Abfrage-URLs |
 | `b83_wetter_user_agent` | Filter | User-Agent der Abfragen |
+| `b83_wetter_disclaimer` | Filter | Haftungshinweis in der ausführlichen Darstellung (leer = ausblenden) |
 | `b83_wetter_render_design` | Filter | Design-Werte vor der Ausgabe |
 | `b83_wetter_html` | Filter | HTML eines Widgets |
 | `b83_wetter_icon_sets` | Filter | Verfügbare Icon-Sets |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 – 2026-11-29
+
+### Geändert
+- Quellenangabe im Wortlaut, den GeoSphere Austria in den Nutzungsbedingungen vorschreibt: „Datenquelle: GeoSphere Austria - https://data.hub.geosphere.at“ (MET Norway entsprechend)
+- Die ausführliche Darstellung zeigt „Angaben ohne Gewähr“. Filter `b83_wetter_disclaimer` zum Ändern oder Ausblenden
+- MET Norway wird erst nach Ablauf von `Expires` erneut abgefragt, danach mit `If-Modified-Since`. Unveränderte Daten werden nicht neu geladen
+
 ## 1.4.0 – 2026-11-25
 
 ### Neu

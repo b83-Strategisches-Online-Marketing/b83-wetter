@@ -405,7 +405,8 @@ final class Renderer {
 		foreach ( $forecast->sources() as $key ) {
 			$source = $this->repository->source( $key );
 			if ( null !== $source ) {
-				$links[] = '<a href="' . esc_url( $source->url() ) . '" target="_blank" rel="noopener">' . esc_html( $source->label() ) . '</a>';
+				// Wortlaut nach den Nutzungsbedingungen von GeoSphere Austria: „Datenquelle: GeoSphere Austria - https://data.hub.geosphere.at“.
+				$links[] = '<a href="' . esc_url( $source->url() ) . '" target="_blank" rel="noopener">' . esc_html( $source->label() . ' - ' . untrailingslashit( $source->url() ) ) . '</a>';
 			}
 		}
 		if ( empty( $links ) ) {
@@ -415,10 +416,21 @@ final class Renderer {
 
 		$text = sprintf(
 			/* translators: 1: Quellen, 2: Lizenz */
-			esc_html__( 'Wetterdaten: %1$s (%2$s), aufbereitet', 'b83-wetter' ),
+			esc_html__( 'Datenquelle: %1$s (%2$s), aufbereitet', 'b83-wetter' ),
 			implode( ', ', $links ),
 			$license
 		);
+		if ( $long ) {
+			/**
+			 * Haftungshinweis in der ausführlichen Darstellung. Leerer Text blendet ihn aus.
+			 *
+			 * @param string $disclaimer Hinweis.
+			 */
+			$disclaimer = (string) apply_filters( 'b83_wetter_disclaimer', __( 'Angaben ohne Gewähr', 'b83-wetter' ) );
+			if ( '' !== $disclaimer ) {
+				$text .= ' · ' . esc_html( $disclaimer );
+			}
+		}
 		if ( $long && $forecast->fetched() > 0 ) {
 			/* translators: %s: Uhrzeit */
 			$text .= ' · ' . esc_html( sprintf( __( 'Stand %s Uhr', 'b83-wetter' ), wp_date( _x( 'H:i', 'Uhrzeit Datenstand', 'b83-wetter' ), $forecast->fetched() ) ) );
@@ -432,7 +444,7 @@ final class Renderer {
 		foreach ( $forecast->sources() as $key ) {
 			$source = $this->repository->source( $key );
 			if ( null !== $source ) {
-				$names[] = $source->label();
+				$names[] = $source->label() . ' - ' . untrailingslashit( $source->url() );
 				$first   = $first ?? $source;
 			}
 		}
@@ -440,7 +452,7 @@ final class Renderer {
 			return '';
 		}
 		/* translators: %s: Quellen */
-		$title = sprintf( __( 'Wetterdaten: %s (CC BY 4.0), aufbereitet', 'b83-wetter' ), implode( ', ', $names ) );
+		$title = sprintf( __( 'Datenquelle: %s (CC BY 4.0), aufbereitet', 'b83-wetter' ), implode( ', ', $names ) );
 		return '<a class="b83-wetter__credit b83-wetter__muted" href="' . esc_url( $first->url() ) . '" target="_blank" rel="noopener" title="' . esc_attr( $title ) . '" aria-label="' . esc_attr( $title ) . '">&copy;</a>';
 	}
 
